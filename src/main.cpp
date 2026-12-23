@@ -1,7 +1,11 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayerObject.hpp>
+#include <Geode/modify/PlayLayer.hpp>
 
 using namespace geode::prelude;
+
+// the wave that is currently pretending to be a ship
+static PlayerObject* s_disguised = nullptr;
 
 // while this exists, the game treats a wave as a ship
 struct AsShip {
@@ -13,12 +17,14 @@ struct AsShip {
         if (active) {
             player->m_isDart = false;
             player->m_isShip = true;
+            s_disguised = player;
         }
     }
     ~AsShip() {
         if (active) {
             player->m_isShip = false;
             player->m_isDart = true;
+            s_disguised = nullptr;
         }
     }
 };
@@ -70,5 +76,25 @@ class $modify(WavePlayer, PlayerObject) {
     bool releaseButton(PlayerButton button) {
         AsShip ship(this);
         return PlayerObject::releaseButton(button);
+    }
+};
+
+class $modify(PlayLayer) {
+    // run before other mods, so they see a wave when it dies
+    static void onModify(auto& self) {
+        (void)self.setHookPriorityPre("PlayLayer::destroyPlayer", Priority::Early);
+    }
+
+    void destroyPlayer(PlayerObject* player, GameObject* object) {
+        bool disguised = player && player == s_disguised;
+        if (disguised) {
+            player->m_isShip = false;
+            player->m_isDart = true;
+        }
+        PlayLayer::destroyPlayer(player, object);
+        if (disguised) {
+            player->m_isDart = false;
+            player->m_isShip = true;
+        }
     }
 };
