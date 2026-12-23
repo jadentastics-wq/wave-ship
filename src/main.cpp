@@ -3,7 +3,11 @@
 
 using namespace geode::prelude;
 
-class $modify(PlayerObject) {
+class $modify(WavePlayer, PlayerObject) {
+    struct Fields {
+        CCPoint lastPoint;
+    };
+
     void updateJump(float dt) {
         if (!m_isDart || !Mod::get()->getSettingValue<bool>("enabled")) {
             return PlayerObject::updateJump(dt);
@@ -15,5 +19,11 @@ class $modify(PlayerObject) {
         PlayerObject::updateJump(dt);
         m_isShip = false;
         m_isDart = true;
+
+        // add trail points along the way so the trail curves too
+        if (m_waveTrail && ccpDistance(m_fields->lastPoint, this->getPosition()) > 5.f) {
+            m_fields->lastPoint = this->getPosition();
+            m_waveTrail->addPoint(m_fields->lastPoint);
+        }
     }
 };
