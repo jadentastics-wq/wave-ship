@@ -46,6 +46,22 @@ class $modify(WavePlayer, PlayerObject) {
         PlayerObject::updateJump(dt);
     }
 
+    // block and slope collisions, so landing on top doesn't kill
+    bool collidedWithObjectInternal(float dt, GameObject* object, CCRect rect, bool skipCheck) {
+        AsShip ship(this);
+        return PlayerObject::collidedWithObjectInternal(dt, object, rect, skipCheck);
+    }
+
+    void collidedWithSlopeInternal(float dt, GameObject* object, bool forced) {
+        AsShip ship(this);
+        PlayerObject::collidedWithSlopeInternal(dt, object, forced);
+    }
+
+    void postCollision(float dt, bool betweenSteps) {
+        AsShip ship(this);
+        PlayerObject::postCollision(dt, betweenSteps);
+    }
+
     bool pushButton(PlayerButton button) {
         AsShip ship(this);
         return PlayerObject::pushButton(button);
