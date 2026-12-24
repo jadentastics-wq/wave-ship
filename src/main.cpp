@@ -68,6 +68,17 @@ class $modify(WavePlayer, PlayerObject) {
         PlayerObject::postCollision(dt, betweenSteps);
     }
 
+    // pads
+    void bumpPlayer(float bumpMod, int objectType, bool noEffects, GameObject* object) {
+        AsShip ship(this);
+        PlayerObject::bumpPlayer(bumpMod, objectType, noEffects, object);
+    }
+
+    void propellPlayer(float yVelocity, bool noEffects, int objectType) {
+        AsShip ship(this);
+        PlayerObject::propellPlayer(yVelocity, noEffects, objectType);
+    }
+
     bool pushButton(PlayerButton button) {
         AsShip ship(this);
         return PlayerObject::pushButton(button);
